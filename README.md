@@ -8,7 +8,7 @@ Concevoir un SOC Cloud natif sur Microsoft Azure, capable de centraliser les jou
 
 ## Architecture
 
-![Architecture V2 du SOC Cloud Azure](docs/assets/architecture-v2.png)
+![Architecture V2 du SOC Cloud Azure](architecture-v22.png)
 
 *Schéma de l'architecture V2 avec les icônes officielles Microsoft Azure. Les encadrés orange signalent les validations partielles ou en attente.*
 
