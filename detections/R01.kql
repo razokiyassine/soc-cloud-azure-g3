@@ -1,0 +1,10 @@
+Syslog
+| where TimeGenerated > ago(15m)
+| where Computer =~ "soc-app"
+| where SyslogMessage contains "event_source"
+| extend d=parse_json(extract(@"(\{.*\})", 1, SyslogMessage))
+| where tostring(d.event_source) == "soc-web"
+| extend Event=tostring(d.event), SourceIP=tostring(d.source_ip), Username=tostring(d.username), Outcome=tostring(d.outcome)
+| where Event == "login" and Outcome == "failure"
+| summarize Failures=count(), TimeGenerated=max(TimeGenerated) by SourceIP, Computer
+| where Failures >= 4

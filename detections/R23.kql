@@ -1,0 +1,9 @@
+Syslog
+| where TimeGenerated > ago(15m) and Computer =~ "soc-test" and Facility =~ "local0"
+| where SyslogMessage contains "linux-audit-v2"
+| extend d=parse_json(extract(@"(\{.*\})",1,SyslogMessage))
+| where tostring(d.event_source) == "linux-audit-v2" and tostring(d.key) == "socg3_v2_file"
+| where tostring(d.success) == "yes" and isnotempty(tostring(d.audit_serial))
+| extend AuditId=strcat(tostring(d.audit_time),":",tostring(d.audit_serial)), AuditKey=tostring(d.key)
+| summarize arg_max(TimeGenerated,*) by Computer, AuditId
+| project TimeGenerated, Computer, AuditKey, AuditId

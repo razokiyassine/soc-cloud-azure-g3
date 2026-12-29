@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: soc-web
+  namespace: soc-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: soc-web}
+  template:
+    metadata:
+      labels: {app: soc-web}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: web
+          image: localhost/soc-web:1.0.1
+          imagePullPolicy: Never
+          ports:
+            - {containerPort: 8080, name: http}
+          env:
+            - {name: DB_HOST, value: postgres.soc-lab.svc.cluster.local}
+            - name: DB_PASSWORD
+              valueFrom: {secretKeyRef: {name: lab-secrets, key: app-db}}
+            - name: LAB_LOGIN_TOKEN
+              valueFrom: {secretKeyRef: {name: lab-secrets, key: lab-token}}
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 15
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: soc-web
+  namespace: soc-lab
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector: {app: soc-web}
+  ports:
+    - {port: 8080, targetPort: 8080, nodePort: 30080}

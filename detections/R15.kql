@@ -1,0 +1,5 @@
+StorageBlobLogs
+| where TimeGenerated > ago(15m)
+| where _ResourceId contains "/resourceGroups/rg-soc-cloud-g3/"
+| where OperationName =~ "DeleteBlob" and tostring(StatusCode) startswith "2"
+| project TimeGenerated, OperationName, StatusCode, CallerIpAddress, AuthenticationType

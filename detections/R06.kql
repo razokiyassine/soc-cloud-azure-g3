@@ -1,0 +1,5 @@
+Syslog
+| where TimeGenerated > ago(15m)
+| where Computer in~ ("soc-app","soc-test")
+| where ProcessName contains "useradd" and SyslogMessage contains "new user"
+| project TimeGenerated, Computer, SyslogMessage

@@ -1,0 +1,389 @@
+{
+  "schema": 1,
+  "rules": [
+    {
+      "id": "R01",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000001",
+      "name": "Web repeated failed logins",
+      "severity": "Medium",
+      "tactics": [
+        "CredentialAccess"
+      ],
+      "techniques": [
+        "T1110.001"
+      ],
+      "source": "Syslog",
+      "description": "Four failed authentications from one source in 15 min; test with four controlled invalid lab logins; one invalid login is negative.",
+      "query_file": "R01.kql",
+      "ip_column": "SourceIP",
+      "current_attack": [
+        "T1110.001"
+      ]
+    },
+    {
+      "id": "R02",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000002",
+      "name": "Web success after failed logins",
+      "severity": "High",
+      "tactics": [
+        "InitialAccess",
+        "DefenseEvasion"
+      ],
+      "techniques": [
+        "T1078"
+      ],
+      "source": "Syslog",
+      "description": "A successful login after at least two failures from the same source and account; positive with valid test token after failures; negative with only a valid login.",
+      "query_file": "R02.kql",
+      "ip_column": "SourceIP",
+      "current_attack": [
+        "T1078"
+      ]
+    },
+    {
+      "id": "R03",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000003",
+      "name": "Web repeated missing routes",
+      "severity": "Low",
+      "tactics": [
+        "Reconnaissance"
+      ],
+      "techniques": [
+        "T1595.003"
+      ],
+      "source": "Syslog",
+      "description": "Five HTTP 404 events from a source, a heuristic for wordlist enumeration; positive five harmless missing lab paths, negative ordinary health check.",
+      "query_file": "R03.kql",
+      "ip_column": "SourceIP",
+      "current_attack": [
+        "T1595.003"
+      ]
+    },
+    {
+      "id": "R04",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000004",
+      "name": "PostgreSQL authentication failure",
+      "severity": "Medium",
+      "tactics": [
+        "CredentialAccess"
+      ],
+      "techniques": [
+        "T1110.001"
+      ],
+      "source": "Syslog",
+      "description": "Database server refused authentication; positive one controlled invalid login from web workload, negative valid DB read.",
+      "query_file": "R04.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1110.001"
+      ]
+    },
+    {
+      "id": "R05",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000005",
+      "name": "Repeated failed SSH authentications",
+      "severity": "Medium",
+      "tactics": [
+        "CredentialAccess"
+      ],
+      "techniques": [
+        "T1110.001"
+      ],
+      "source": "Syslog",
+      "description": "Three SSH failures or invalid-user events; heuristic, not proof of guessing; positive controlled attempts on APP from TEST, negative normal SSH connection.",
+      "query_file": "R05.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1110.001"
+      ]
+    },
+    {
+      "id": "R06",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000006",
+      "name": "Local Linux account creation",
+      "severity": "Medium",
+      "tactics": [
+        "Persistence"
+      ],
+      "techniques": [
+        "T1136.001"
+      ],
+      "source": "Syslog",
+      "description": "Local account creation on either VM; positive create a locked disposable lab user, negative normal account lookup.",
+      "query_file": "R06.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1136.001"
+      ]
+    },
+    {
+      "id": "R07",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000007",
+      "name": "Kubernetes manual pod creation",
+      "severity": "Medium",
+      "tactics": [
+        "Execution"
+      ],
+      "techniques": [
+        "T1610"
+      ],
+      "source": "Syslog",
+      "description": "New pod created by non-system actor in soc-lab; legitimate admin operations also alert; positive disposable restricted pod; negative pod get.",
+      "query_file": "R07.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1610"
+      ]
+    },
+    {
+      "id": "R08",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000008",
+      "name": "Kubernetes role binding change",
+      "severity": "High",
+      "tactics": [
+        "Persistence",
+        "PrivilegeEscalation"
+      ],
+      "techniques": [
+        "T1098.006"
+      ],
+      "source": "Syslog",
+      "description": "Creation or modification of role binding in lab namespace by non-system actor; positive harmless test-only rolebinding, negative binding read.",
+      "query_file": "R08.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1098.006"
+      ]
+    },
+    {
+      "id": "R09",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000009",
+      "name": "Kubernetes non-system secret read",
+      "severity": "High",
+      "tactics": [
+        "CredentialAccess"
+      ],
+      "techniques": [
+        "T1552.007"
+      ],
+      "source": "Syslog",
+      "description": "Secret read or list by non-system actor in lab namespace; positive read only a disposable demo secret, negative ConfigMap read.",
+      "query_file": "R09.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1552.007"
+      ]
+    },
+    {
+      "id": "R10",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000010",
+      "name": "Kubernetes forbidden resource discovery",
+      "severity": "Medium",
+      "tactics": [
+        "Discovery"
+      ],
+      "techniques": [
+        "T1613"
+      ],
+      "source": "Syslog",
+      "description": "Forbidden API get/list of pods, deployments or secrets; positive harmless authorization failure using restricted lab service account, negative allowed pod get.",
+      "query_file": "R10.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1613"
+      ]
+    },
+    {
+      "id": "R11",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000011",
+      "name": "Kubernetes exec command",
+      "severity": "Medium",
+      "tactics": [
+        "Execution"
+      ],
+      "techniques": [
+        "T1609"
+      ],
+      "source": "Syslog",
+      "description": "Interactive exec API operation against lab pod by non-system actor; requires subresource in forwarder; positive harmless id, negative pod get.",
+      "query_file": "R11.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1609"
+      ]
+    },
+    {
+      "id": "R12",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000012",
+      "name": "Azure role assignment created",
+      "severity": "High",
+      "tactics": [
+        "Persistence",
+        "PrivilegeEscalation"
+      ],
+      "techniques": [
+        "T1098.003"
+      ],
+      "source": "AzureActivity",
+      "description": "Successful role assignment write in lab RG; positive approved app container-level data role, negative read-only inventory.",
+      "query_file": "R12.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1098.003"
+      ]
+    },
+    {
+      "id": "R13",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000013",
+      "name": "Azure NSG rule modification",
+      "severity": "High",
+      "tactics": [
+        "DefenseEvasion"
+      ],
+      "techniques": [
+        "T1562.007"
+      ],
+      "source": "AzureActivity",
+      "description": "Successful NSG or rule modification; legitimate administration also alerts; positive approved disposable deny rule change, negative NSG read. ATT&CK current T1686.001; Sentinel legacy mapping T1562.007.",
+      "query_file": "R13.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1686.001"
+      ]
+    },
+    {
+      "id": "R14",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000014",
+      "name": "Blob denied access",
+      "severity": "Medium",
+      "tactics": [
+        "Collection"
+      ],
+      "techniques": [
+        "T1530"
+      ],
+      "source": "StorageBlobLogs",
+      "description": "Blob access returned HTTP 401 or 403; attempted data access heuristic, not proof of collection; positive TEST denied list, negative APP permitted read.",
+      "query_file": "R14.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1530"
+      ]
+    },
+    {
+      "id": "R15",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000015",
+      "name": "Blob deletion",
+      "severity": "Medium",
+      "tactics": [
+        "Impact"
+      ],
+      "techniques": [
+        "T1485"
+      ],
+      "source": "StorageBlobLogs",
+      "description": "Successful delete of a Blob; legitimate cleanup is expected to alert; positive delete only disposable test object, negative read/list.",
+      "query_file": "R15.kql",
+      "ip_column": "",
+      "current_attack": [
+        "T1485"
+      ]
+    },
+    {
+      "id": "R16",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000016",
+      "name": "Managed identity attachment in lab",
+      "severity": "Medium",
+      "tactics": [],
+      "techniques": [],
+      "source": "AzureActivity",
+      "description": "Successful managed identity attachment control-plane operation inside the lab. Review authorization and expected configuration; not a duplicate of role assignment write.",
+      "query_file": "R16.kql",
+      "ip_column": "",
+      "current_attack": []
+    },
+    {
+      "id": "R17",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000017",
+      "name": "Sensitive control plane credential retrieval",
+      "severity": "Medium",
+      "tactics": [],
+      "techniques": [],
+      "source": "AzureActivity",
+      "description": "Successful management-plane request for storage keys, workspace shared keys, or Logic App callback URL. Alert records metadata only; may be legitimate deployment automation and does not establish actual secret misuse. Alternative to unavailable human Entra sign-in telemetry, not equivalent.",
+      "query_file": "R17.kql",
+      "ip_column": "",
+      "current_attack": []
+    },
+    {
+      "id": "R22",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000022",
+      "name": "Lab monitored executable execution",
+      "severity": "Low",
+      "tactics": [],
+      "techniques": [],
+      "source": "Syslog",
+      "description": "Successful kernel audit event for the synthetic monitored executable on soc-test. A lab detection control, not evidence of malware or a specific ATT&CK technique.",
+      "query_file": "R22.kql",
+      "ip_column": "",
+      "current_attack": [],
+      "host_column": "Computer"
+    },
+    {
+      "id": "R23",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000023",
+      "name": "Lab monitored configuration change",
+      "severity": "Medium",
+      "tactics": [],
+      "techniques": [],
+      "source": "Syslog",
+      "description": "Successful kernel audit event for a write or attribute change on the synthetic monitored configuration file on soc-test. Investigative signal, not evidence of compromise.",
+      "query_file": "R23.kql",
+      "ip_column": "",
+      "current_attack": [],
+      "host_column": "Computer"
+    },
+    {
+      "id": "R25",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000025",
+      "name": "Repeated Windows logon failures in lab",
+      "severity": "Medium",
+      "tactics": [],
+      "techniques": [],
+      "source": "Event",
+      "description": "At least three Windows Security 4625 rows in 15 minutes on the isolated soc-win host. Host-level heuristic, not proof of attack or account compromise; local and remote failures are not distinguished. Test uses a nonexistent synthetic account.",
+      "query_file": "R25.kql",
+      "ip_column": "",
+      "current_attack": [],
+      "host_column": "Computer"
+    },
+    {
+      "id": "R26",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000026",
+      "name": "Windows Sysmon monitored lab process",
+      "severity": "Low",
+      "tactics": [],
+      "techniques": [],
+      "source": "Event",
+      "description": "Synthetic process creation marker from Sysmon Event ID 1 on isolated soc-win; deduplicated by lab run ID. This intentionally bounded telemetry test is not general malware detection or an ATT&CK claim.",
+      "query_file": "R26.kql",
+      "ip_column": "",
+      "current_attack": [],
+      "host_column": "Computer"
+    },
+    {
+      "id": "R27",
+      "guid": "c73807ad-9ce3-4d27-8f7a-000000000027",
+      "name": "Synthetic private lab IOC match",
+      "severity": "Low",
+      "tactics": [],
+      "techniques": [],
+      "source": "ThreatIntelIndicators + Syslog",
+      "description": "Match an active unexpired explicitly tagged synthetic lab IPv4 indicator to actual HTTP 404 app telemetry from the private TEST VM. This is not a malicious IP reputation claim. No automatic containment.",
+      "query_file": "R27.kql",
+      "ip_column": "SourceIP",
+      "current_attack": [],
+      "host_column": "Computer"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "Create_investigation_task": {
+    "type": "Http", "runAfter": {},
+    "inputs": {
+      "method": "PUT",
+      "uri": "@concat('https://management.azure.com${workspace_id}/providers/Microsoft.SecurityInsights/incidents/', encodeUriComponent(triggerBody()?['incident_id']), '/tasks/', guid(), '?api-version=2025-09-01')",
+      "authentication": {"type":"ManagedServiceIdentity","audience":"https://management.azure.com/"},
+      "body": {"properties":{"status":"New","title":"PB02 - Investigation SOC G3","description":"Verifier les evenements sources et le perimetre, qualifier le signal, documenter la chronologie, demander une approbation avant toute action de confinement."}}
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "Notification_summary": {
+    "type": "Compose", "runAfter": {},
+    "inputs": "@concat('SOC Cloud G3 | incident #', string(body('Get_incident')?['properties']?['incidentNumber']), ' | ', body('Get_incident')?['properties']?['severity'], ' | ', body('Get_incident')?['properties']?['title'])"
+  },
+  "Record_notification": {
+    "type": "Http", "runAfter": {"Notification_summary": ["Succeeded"]},
+    "inputs": {
+      "method": "PUT",
+      "uri": "@concat('https://management.azure.com${workspace_id}/providers/Microsoft.SecurityInsights/incidents/', encodeUriComponent(triggerBody()?['incident_id']), '/comments/', guid(), '?api-version=2025-09-01')",
+      "authentication": {"type":"ManagedServiceIdentity","audience":"https://management.azure.com/"},
+      "body": {"properties":{"message":"@concat('PB01 - notification SOC dans Sentinel: ', outputs('Notification_summary'), '. Aucun email externe revendique sans connecteur valide.')"}}
+    }
+  }
+}

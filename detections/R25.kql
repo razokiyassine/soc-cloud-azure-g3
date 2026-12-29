@@ -1,0 +1,8 @@
+Event
+| where TimeGenerated > ago(15m)
+| where Computer =~ "soc-win" or Computer startswith "soc-win."
+| where _ResourceId endswith "/resourceGroups/rg-soc-cloud-g3/providers/Microsoft.Compute/virtualMachines/vm-win-soc-cloud-g3"
+| where EventLog =~ "Security" and EventID == 4625
+| summarize FailureEvents=count(), FirstSeen=min(TimeGenerated), LastSeen=max(TimeGenerated) by Computer, _ResourceId
+| where FailureEvents >= 3
+| project TimeGenerated=LastSeen, Computer, FailureEvents, FirstSeen, LastSeen, _ResourceId

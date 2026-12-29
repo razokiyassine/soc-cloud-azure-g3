@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "vnetId": {"type":"string"},
+    "storageId": {"type":"string"},
+    "identityId": {"type":"string"}
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkWatchers/flowLogs",
+      "apiVersion": "2024-05-01",
+      "name": "NetworkWatcher_italynorth/fl-vnet-soc-cloud-g3-v2",
+      "location": "italynorth",
+      "identity": {
+        "type":"UserAssigned",
+        "userAssignedIdentities":"[createObject(parameters('identityId'), json('{}'))]"
+      },
+      "properties": {
+        "targetResourceId":"[parameters('vnetId')]",
+        "storageId":"[parameters('storageId')]",
+        "enabled":true,
+        "format":{"type":"JSON","version":2},
+        "retentionPolicy":{"enabled":true,"days":3},
+        "flowAnalyticsConfiguration":{"networkWatcherFlowAnalyticsConfiguration":{"enabled":false}}
+      },
+      "tags":{"project":"soc-cloud-g3","environment":"lab","purpose":"vnet-flow-logs-v2"}
+    }
+  ]
+}

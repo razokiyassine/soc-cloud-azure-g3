@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "adminCidr": {
+      "type": "string"
+    },
+    "existingDnsName": {
+      "type": "string",
+      "metadata": {
+        "description": "Preserve the existing Azure-generated Bastion endpoint verbatim on ACL update."
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/bastionHosts",
+      "apiVersion": "2024-07-01",
+      "name": "bas-soc-cloud-g3-v2",
+      "location": "italynorth",
+      "sku": { "name": "Developer" },
+      "tags": {
+        "project": "soc-cloud-g3",
+        "environment": "lab",
+        "managed-by": "arm-template"
+      },
+      "properties": {
+        "dnsName": "[parameters('existingDnsName')]",
+        "virtualNetwork": {
+          "id": "[resourceId('Microsoft.Network/virtualNetworks', 'vnet-soc-cloud-g3')]"
+        },
+        "networkAcls": {
+          "ipRules": [ { "addressPrefix": "[parameters('adminCidr')]" } ]
+        }
+      }
+    }
+  ]
+}

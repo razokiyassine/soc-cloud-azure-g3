@@ -1,0 +1,32 @@
+{
+  "Create_temporary_deny": {
+    "type": "Http", "runAfter": {},
+    "inputs": {
+      "method": "PUT",
+      "uri": "@concat('https://management.azure.com${nsg_id}/securityRules/soc-soar-', workflow()?['run']?['name'], '?api-version=2024-05-01')",
+      "authentication": {"type":"ManagedServiceIdentity","audience":"https://management.azure.com/"},
+      "body": {"properties": {"description":"Temporary SOC lab containment, approved by analyst; automated rollback.", "protocol":"Tcp", "sourcePortRange":"*", "destinationPortRange":"30080", "sourceAddressPrefix":"${test_ip}/32", "destinationAddressPrefix":"${app_ip}/32", "access":"Deny", "priority":105, "direction":"Inbound"}}
+    }
+  },
+  "Wait_for_verification": {
+    "type": "Wait", "runAfter": {"Create_temporary_deny": ["Succeeded"]},
+    "inputs": {"interval":{"count":2,"unit":"Minute"}}
+  },
+  "Restore_original_network": {
+    "type": "Http", "runAfter": {"Wait_for_verification":["Succeeded","Failed","TimedOut"]},
+    "inputs": {
+      "method": "DELETE",
+      "uri": "@concat('https://management.azure.com${nsg_id}/securityRules/soc-soar-', workflow()?['run']?['name'], '?api-version=2024-05-01')",
+      "authentication": {"type":"ManagedServiceIdentity","audience":"https://management.azure.com/"}
+    }
+  },
+  "Record_restoration": {
+    "type": "Http", "runAfter": {"Restore_original_network":["Succeeded"]},
+    "inputs": {
+      "method": "PUT",
+      "uri": "@concat('https://management.azure.com${workspace_id}/providers/Microsoft.SecurityInsights/incidents/', encodeUriComponent(triggerBody()?['incident_id']), '/comments/', guid(), '?api-version=2025-09-01')",
+      "authentication": {"type":"ManagedServiceIdentity","audience":"https://management.azure.com/"},
+      "body": {"properties":{"message":"PB03 - Confinement temporaire du flux TEST vers APP TCP/30080 approuve par analyste, regle retiree par Logic Apps. Validation HTTP avant/pendant/apres requise."}}
+    }
+  }
+}

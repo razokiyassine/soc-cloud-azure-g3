@@ -1,0 +1,30 @@
+[
+  {
+    "id": "inventory", "title": "Inventaire et sante des agents", "visualization": "table",
+    "query": "Heartbeat | where TimeGenerated > ago(24h) | where Computer in~ ('soc-app','soc-test') | summarize LastSeen=max(TimeGenerated), Events=count() by Computer, OSType | extend Status=iff(LastSeen > ago(5m), 'Active', 'Stale') | order by Computer asc"
+  },
+  {
+    "id": "sources", "title": "Volume par source de telemetrie (24h)", "visualization": "barchart",
+    "query": "union (Heartbeat | where TimeGenerated > ago(24h) | summarize Events=count() | extend Source='Heartbeat'), (Syslog | where TimeGenerated > ago(24h) | extend d=parse_json(extract(@'(\\{.*\\})',1,SyslogMessage)) | extend Source=iff(isempty(tostring(d.event_source)), 'Linux Syslog', tostring(d.event_source)) | summarize Events=count() by Source), (AzureActivity | where TimeGenerated > ago(24h) | summarize Events=count() | extend Source='Azure Activity'), (StorageBlobLogs | where TimeGenerated > ago(24h) | summarize Events=count() | extend Source='Blob data plane') | project Source, Events | order by Events desc"
+  },
+  {
+    "id": "alerts", "title": "Alertes par regle et severite (24h)", "visualization": "barchart",
+    "query": "SecurityAlert | where TimeGenerated > ago(24h) | where AlertName startswith 'SOC-G3 R' | summarize arg_max(TimeGenerated,*) by SystemAlertId | extend Rule=extract(@'SOC-G3 (R\\d\\d)',1,AlertName) | summarize Alerts=count() by Rule, AlertSeverity | order by Rule asc"
+  },
+  {
+    "id": "incidents", "title": "Incidents reels - file SOC (24h)", "visualization": "table",
+    "query": "SecurityIncident | where TimeGenerated > ago(24h) | summarize arg_max(TimeGenerated,*) by IncidentNumber | where Title startswith 'SOC-G3 R' | project IncidentNumber, Severity, Status, Title, CreatedTime, LastModifiedTime | order by CreatedTime desc"
+  },
+  {
+    "id": "trend", "title": "Chronologie des alertes (24h)", "visualization": "timechart",
+    "query": "SecurityAlert | where TimeGenerated > ago(24h) | where AlertName startswith 'SOC-G3 R' | summarize arg_max(TimeGenerated,*) by SystemAlertId | summarize Alerts=count() by bin(TimeGenerated,15m), AlertSeverity | order by TimeGenerated asc"
+  },
+  {
+    "id": "denied", "title": "Acces Blob refuses et operations autorisees (24h)", "visualization": "table",
+    "query": "StorageBlobLogs | where TimeGenerated > ago(24h) | summarize Events=count() by OperationName, StatusCode, AuthenticationType | order by Events desc"
+  },
+  {
+    "id": "cloud", "title": "Gestion Azure et IAM (24h)", "visualization": "table",
+    "query": "AzureActivity | where TimeGenerated > ago(24h) | where ResourceGroup =~ 'rg-soc-cloud-g3' or _ResourceId contains '/resourceGroups/rg-soc-cloud-g3/' | summarize Events=count(), LastSeen=max(TimeGenerated) by OperationNameValue, ActivityStatusValue | order by LastSeen desc | take 30"
+  }
+]

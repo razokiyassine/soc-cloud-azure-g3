@@ -1,0 +1,72 @@
+# Terraform internals, credentials and plans
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+tfplan*
+plan*.json
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Local secrets and tooling
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.kubeconfig
+kubeconfig*
+.aws/
+.azure/
+.ssh/
+.tools/
+.venv/
+__pycache__/
+*.pyc
+
+# Evidence: private until reviewed and sanitized
+captures/
+captures_v2/
+results/raw/
+*.pcap
+*.pcapng
+*.log
+
+# Course documents must not be redistributed without authorization
+references/
+cours.pdf
+tps(1).pdf
+PFA 5*G3*.pdf
+
+# Editors / OS
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Additional local artifacts
+/tmp/
+/output/
+/publication/
+*.auto.tfvars.json
+*.zip
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.pdf
+*.p12
+*.crt
+*.cer
+*.pub
+*.bak
+*.sqlite*
+*.dump
+*.sql

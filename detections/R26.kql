@@ -1,0 +1,10 @@
+Event
+| where TimeGenerated > ago(15m)
+| where Computer =~ "soc-win" or Computer startswith "soc-win."
+| where _ResourceId endswith "/resourceGroups/rg-soc-cloud-g3/providers/Microsoft.Compute/virtualMachines/vm-win-soc-cloud-g3"
+| where EventLog =~ "Microsoft-Windows-Sysmon/Operational" and EventID == 1
+| extend Details=strcat(tostring(column_ifexists("RenderedDescription","")), tostring(column_ifexists("EventData","")), tostring(column_ifexists("ParameterXml","")))
+| extend RunId=extract(@"(?i)SOCG3-WIN-V2-PROBE-([a-f0-9]{10})",1,Details)
+| where isnotempty(RunId)
+| summarize arg_max(TimeGenerated, EventID) by Computer, _ResourceId, RunId
+| project TimeGenerated, Computer, RunId, EventID, _ResourceId

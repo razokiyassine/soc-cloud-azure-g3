@@ -1,0 +1,20 @@
+let Indicators =
+    ThreatIntelIndicators
+    | where TimeGenerated > ago(2d)
+    | summarize arg_max(TimeGenerated, *) by Id
+    | where IsActive == true and IsDeleted == false and Revoked == false
+    | where ValidFrom <= now() and isnotnull(ValidUntil) and ValidUntil > now()
+    | where Tags contains "socg3-v2-lab" or (tostring(Data.name) == "SOC-G3-V2-LAB-IOC" and tostring(Data.labels) contains "socg3-v2-lab")
+    | where ObservableKey =~ "ipv4-addr:value" and ObservableValue == "10.42.20.4"
+    | project IndicatorId=Id, SourceIP=ObservableValue, ValidUntil;
+Syslog
+| where TimeGenerated > ago(15m)
+| where Computer =~ "soc-app"
+| where _ResourceId endswith "/resourceGroups/rg-soc-cloud-g3/providers/Microsoft.Compute/virtualMachines/vm-app-soc-cloud-g3"
+| where SyslogMessage contains "event_source"
+| extend d=parse_json(extract(@"(\{.*\})",1,SyslogMessage))
+| where tostring(d.event_source) == "soc-web" and tostring(d.event) == "http_not_found"
+| extend SourceIP=tostring(d.source_ip)
+| where SourceIP == "10.42.20.4"
+| join kind=inner Indicators on SourceIP
+| summarize MatchedEvents=count(), TimeGenerated=max(TimeGenerated) by SourceIP, Computer, IndicatorId, ValidUntil

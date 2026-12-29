@@ -1,0 +1,7 @@
+AzureActivity
+| where TimeGenerated > ago(15m)
+| where ResourceGroup =~ "rg-soc-cloud-g3" or tostring(_ResourceId) contains "/resourceGroups/rg-soc-cloud-g3/"
+| where ActivityStatusValue in~ ("Success", "Succeeded")
+| where OperationNameValue =~ "Microsoft.ManagedIdentity/identityChanges/assignUserAssignedIdentity/action"
+| summarize arg_max(TimeGenerated, *) by CorrelationId, OperationNameValue, _ResourceId
+| project TimeGenerated, OperationNameValue, ResourceGroup, CorrelationId, _ResourceId

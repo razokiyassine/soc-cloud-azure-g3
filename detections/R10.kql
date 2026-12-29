@@ -1,0 +1,9 @@
+Syslog
+| where TimeGenerated > ago(15m)
+| where Computer =~ "soc-app"
+| where SyslogMessage contains "event_source"
+| extend d=parse_json(extract(@"(\{.*\})", 1, SyslogMessage))
+| where tostring(d.event_source) == "k3s-audit"
+| extend Verb=tostring(d.verb), Resource=tostring(d.resource), Subresource=tostring(d.subresource), Actor=tostring(d.user), Namespace=tostring(d.namespace), ObjectName=tostring(d.name), Code=toint(d.status), AuditId=tostring(d.audit_id)
+| where Namespace == "soc-lab" and Resource in ("pods","deployments","secrets") and Verb in ("get","list") and Code == 403
+| project TimeGenerated, Computer, Actor, Resource, Verb, AuditId

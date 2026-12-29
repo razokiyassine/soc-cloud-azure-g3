@@ -1,0 +1,20 @@
+# Example only. Copy to a locally ignored file after verifying the region and IP.
+# DO NOT use the example IP or region for a real deployment.
+location    = "francecentral"
+admin_cidr  = "203.0.113.4/32"
+project_name = "soc-cloud-g3"
+owner        = "emsi-g3"
+
+# Enable only after costs, scope and permissions are approved.
+enable_monitoring          = false
+enable_sentinel             = false
+enable_activity_log_export  = false
+enable_storage             = false
+daily_log_cap_gb            = 1
+
+# Compute (2 VMs, disks and explicit outbound/administration IPs) is opt-in.
+enable_compute        = false
+app_vm_size           = ""
+test_vm_size          = ""
+ubuntu_image_version  = ""
+admin_ssh_public_key  = ""

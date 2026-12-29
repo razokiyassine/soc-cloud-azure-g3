@@ -1,0 +1,22 @@
+{
+  "type": "Scope",
+  "runAfter": {},
+  "actions": {
+    "Get_incident": {
+      "type": "Http",
+      "runAfter": {},
+      "inputs": {
+        "method": "GET",
+        "uri": "@concat('https://management.azure.com${workspace_id}/providers/Microsoft.SecurityInsights/incidents/', encodeUriComponent(triggerBody()?['incident_id']), '?api-version=2025-09-01')",
+        "authentication": {"type": "ManagedServiceIdentity", "audience": "https://management.azure.com/"}
+      }
+    },
+    "Lab_incident_only": {
+      "type": "If",
+      "runAfter": {"Get_incident": ["Succeeded"]},
+      "expression": "@and(startsWith(coalesce(body('Get_incident')?['properties']?['title'], ''), 'SOC-G3 R'), or(not(${approval_gate}), equals(triggerBody()?['human_approval'], true)))",
+      "actions": ${actions_json},
+      "else": {"actions": {"Reject": {"type": "Terminate", "inputs": {"runStatus": "Failed", "runError": {"code": "LabGuard", "message": "Only lab incidents; containment requires explicit approval."}}, "runAfter": {}}}}
+    }
+  }
+}

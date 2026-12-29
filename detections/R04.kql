@@ -1,0 +1,7 @@
+Syslog
+| where TimeGenerated > ago(15m)
+| where Computer =~ "soc-app"
+| where SyslogMessage contains "event_source"
+| extend d=parse_json(extract(@"(\{.*\})", 1, SyslogMessage))
+| where tostring(d.event_source) == "postgres" and tostring(d.event) == "db_auth_failure"
+| project TimeGenerated, Computer, Event=tostring(d.event)

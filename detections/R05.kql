@@ -1,0 +1,7 @@
+Syslog
+| where TimeGenerated > ago(15m)
+| where Computer in~ ("soc-app","soc-test")
+| where ProcessName contains "sshd"
+| where SyslogMessage contains "Failed password" or SyslogMessage contains "Failed publickey" or SyslogMessage contains "Invalid user"
+| summarize Failures=count(), TimeGenerated=max(TimeGenerated) by Computer
+| where Failures >= 3
